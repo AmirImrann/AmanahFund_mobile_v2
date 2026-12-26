@@ -1,0 +1,49 @@
+name: Build iPhone app
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: Laravel address, for example http://192.168.1.201:8000
+        required: true
+        default: http://192.168.1.201:8000
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Add local network message
+        run: /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string Connect to the AmanahFund server." ios/Runner/Info.plist
+
+      - name: Build without signing
+        env:
+          API_URL: ${{ inputs.api_url }}
+        run: flutter build ios --release --no-codesign --dart-define="API_URL=$API_URL"
+
+      - name: Create IPA
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry AmanahFund.ipa Payload
+
+      - name: Save IPA
+        uses: actions/upload-artifact@v6
+        with:
+          name: AmanahFund-iPhone
+          path: AmanahFund.ipa
