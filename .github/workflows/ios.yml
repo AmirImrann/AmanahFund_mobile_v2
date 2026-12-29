@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: Laravel address, for example http://192.168.1.201:8000
+        description: Laravel address
         required: true
-        default: http://192.168.1.201:8000
+        default: https://amanahfund.indonesiacentral.cloudapp.azure.com
 
 permissions:
   contents: read
